@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Alokator Pro Max v4.5</title>
+  <style>
+:root {
+  --bg: #f0f2f5;
+  --header-bg: #1a237e;
+  --card: #ffffff;
+  --text: #2c3e50;
+  --blue: #2962ff;
+  --green: #2e7d32;
+  --red: #d32f2f;
+  --border: #dcdde1;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  margin: 0; background-color: var(--bg); color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header {
+  background: var(--header-bg); padding: 18px; color: white;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  position: sticky; top: 0; z-index: 100;
+}
+
+.header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 1px; font-weight: 800; }
+
+.container { max-width: 480px; margin: 0 auto; padding: 12px; }
+
+.card {
+  background: var(--card); border-radius: 16px; padding: 18px;
+  margin-bottom: 12px; border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.label { font-size: 0.7rem; font-weight: 800; color: #7f8c8d; margin-bottom: 6px; display: block; text-transform: uppercase; }
+
+textarea {
+  width: 100%; border: 2px solid #edeff2; border-radius: 10px;
+  padding: 10px; font-size: 0.95rem; box-sizing: border-box;
+  background: #f8f9fa; color: var(--text); font-weight: 600;
+  outline: none; resize: none;
+}
+
+/* TOMBOL UTAMA */
+.btn-main {
+  width: 100%; background: var(--blue); color: white; border: none;
+  padding: 16px; border-radius: 12px; font-weight: 800; font-size: 1.1rem;
+  margin-top: 10px; cursor: pointer; box-shadow: 0 4px 0 #1a237e;
+}
+.btn-main:active { transform: translateY(2px); box-shadow: 0 2px 0 #1a237e; }
+
+/* KOTAK TOTAL INSENTIF (LANGSUNG DI BAWAH TOMBOL) */
+.live-box {
+  background: #263238; color: white; padding: 15px; border-radius: 12px;
+  text-align: center; margin: 15px 0; border-left: 6px solid #00e676;
+  display: none; /* Muncul setelah klik acak */
+}
+#liveVal { font-size: 2.1rem; font-weight: 900; color: #00e676; display: block; }
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+.btn-sub { border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.75rem; cursor: pointer; }
+.btn-blue { background: #e3f2fd; color: #0d47a1; }
+.btn-red { background: #ffebee; color: #b71c1c; }
+.btn-green { background: var(--green); color: white; grid-column: span 2; box-shadow: 0 3px 0 #1b5e20; }
+
+#visualArea {
+  display: none; background: white; border-radius: 12px;
+  margin-bottom: 12px; border: 1px solid var(--border); overflow: hidden;
+}
+
+.row-header {
+  display: flex; justify-content: space-between; background: #f8f9fa;
+  padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 0.65rem; font-weight: 800; color: #95a5a6;
+}
+.row-item { 
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; border-bottom: 1px solid #f9f9f9;
+}
+.store-name { font-weight: 700; font-size: 0.85rem; flex: 1; }
+.val-bonus { color: var(--green); font-weight: 700; width: 70px; text-align: right; font-size: 0.8rem; }
+.val-total { color: var(--blue); font-weight: 800; width: 90px; text-align: right; font-size: 0.8rem; }
+
+.dialog-overlay {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;
+}
+.dialog-box { background: white; width: 80%; border-radius: 20px; padding: 20px; text-align: center; }
+
+footer { text-align: center; padding: 20px; color: #95a5a6; font-size: 0.7rem; font-weight: 600; }
+</style>
+ </head>
+ <body>
+  <div id="dialogOverlay" class="dialog-overlay">
+   <div class="dialog-box">
+    <p id="dialogMsg" style="font-weight:700">Konfirmasi</p>
+    <div style="display:flex; gap:10px; margin-top:15px">
+     <button class="btn-sub" id="btnBatal" style="flex:1; background:#eee">BATAL</button>
+     <button class="btn-sub" id="btnYa" style="flex:1; background:var(--red); color:white">YA</button>
+    </div>
+   </div>
+  </div>
+  <div class="header">
+   <h1>ALOKATOR PRO MAX</h1>
+  </div>
+  <div class="container">
+   <div class="card">
+    <span class="label">📝 Input Data</span> <textarea id="rawInv" rows="4" placeholder="Barang, Stok, Harga" style="margin-bottom:10px"></textarea> <textarea id="rawStores" rows="3" placeholder="Daftar Toko (per baris)"></textarea>
+    <button class="btn-main" id="runBtn">🚀 ACAK &amp; BAGIKAN</button>
+    <div class="live-box" id="liveBox">
+     <span style="font-size:0.7rem; font-weight:700; opacity:0.8; letter-spacing:1px">ESTIMASI TOTAL INSENTIF</span> <span id="liveVal">Rp 0</span>
+    </div>
+    <div class="btn-row">
+     <button class="btn-sub btn-blue" id="saveManual">SIMPAN</button>
+     <button class="btn-sub btn-blue" id="clearBtn">BERSIH</button>
+     <button class="btn-sub btn-red" id="resetBtn">RESET</button>
+    </div>
+   </div>
+   <div id="visualArea"></div>
+   <div id="resultArea" style="display:none">
+    <div class="card">
+     <span class="label">📄 Laporan WhatsApp</span> <textarea id="resultText" rows="5" readonly style="font-size:0.8rem; font-family: monospace;"></textarea>
+     <div class="btn-row">
+      <button class="btn-sub btn-green" id="shareWA">KIRIM KE WHATSAPP</button>
+      <button class="btn-sub" id="copyBtn" style="background:#263238; color:white">SALIN</button>
+     </div>
+    </div>
+   </div>
+   <footer>VERSION 4.5 • FAST LAYOUT</footer>
+  </div>
+  <script>
+const fmt = (n) => Number(n).toLocaleString("id-ID");
+
+function autoSave() {
+  localStorage.setItem("alok_inv", document.getElementById("rawInv").value);
+  localStorage.setItem("alok_stores", document.getElementById("rawStores").value);
+}
+
+function getBonus(count) {
+  if (count >= 15) return 6500;
+  if (count >= 13) return 4000;
+  if (count >= 11) return 2500;
+  if (count >= 8) return 1000;
+  return 0;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const overlay = document.getElementById("dialogOverlay");
+let callConfirm = null;
+function confirmApp(msg, cb) {
+  document.getElementById("dialogMsg").innerText = msg;
+  overlay.style.display = "flex";
+  callConfirm = cb;
+}
+document.getElementById("btnBatal").onclick = () => overlay.style.display="none";
+document.getElementById("btnYa").onclick = () => { if(callConfirm) callConfirm(); overlay.style.display="none"; };
+
+document.getElementById("runBtn").onclick = () => {
+  const invI = document.getElementById("rawInv").value.trim();
+  const stoI = document.getElementById("rawStores").value.trim();
+  if(!invI || !stoI) return;
+
+  const names = stoI.split("\n").map(s => s.trim()).filter(s => s);
+  const invD = invI.split("\n").reduce((acc, line) => {
+    const p = line.split(",").map(x => x.trim());
+    if(p[0]) acc[p[0]] = { name: p[0], qty: parseInt(p[1])||0, price: parseInt(p[2])||0 };
+    return acc;
+  }, {});
+
+  const keys = Object.keys(invD);
+  let stores = names.map(n => ({ name: n, items: {}, total: 0 }));
+
+  keys.forEach(k => {
+    let q = invD[k].qty; let p = invD[k].price;
+    let shuf = shuffle([...stores]);
+    while(q > 0) {
+      for(let s of shuf) {
+        if(q <= 0) break;
+        s.items[k] = (s.items[k] || 0) + 1;
+        s.total += p; q--;
+      }
+    }
+  });
+
+  let tBonus = 0; let tSales = 0; let sum = {};
+  let resText = "*LAPORAN REKAP HARIAN*\n====================\n\n";
+  let ringText = `<div class="row-header"><span>TOKO</span> <span>INSENTIF</span> <span>TOTAL</span></div>`;
+
+  stores.forEach(s => {
+    const unique = Object.keys(s.items).length;
+    const bonus = getBonus(unique);
+    tBonus += bonus; tSales += s.total;
+
+    ringText += `
+      <div class="row-item">
+        <span class="store-name">${s.name.toUpperCase()}</span>
+        <span class="val-bonus">Rp ${fmt(bonus)}</span>
+        <span class="val-total">Rp ${fmt(s.total)}</span>
+      </div>`;
+
+    resText += `📦 *TOKO: ${s.name.toUpperCase()}*\n`;
+    for(let k in s.items) {
+      resText += `• ${k} (${s.items[k]}) @${fmt(invD[k].price)} = ${fmt(s.items[k]*invD[k].price)}\n`;
+      sum[k] = (sum[k] || 0) + s.items[k];
+    }
+    resText += `Subtotal: Rp ${fmt(s.total)}\n💰 *Insentif: Rp ${fmt(bonus)}*\n--------------------\n`;
+  });
+
+  resText += `\n📊 *TOTAL BARANG KELUAR:*\n`;
+  for(let k in sum) resText += `- ${k}: ${sum[k]} pcs\n`;
+  resText += `\n💵 *TOTAL SALES: Rp ${fmt(tSales)}*`;
+  resText += `\n🧧 *TOTAL INSENTIF: Rp ${fmt(tBonus)}*`;
+
+  // UI UPDATE
+  document.getElementById("liveBox").style.display = "block";
+  document.getElementById("liveVal").innerText = "Rp " + fmt(tBonus);
+  const vA = document.getElementById("visualArea");
+  vA.style.display = "block"; vA.innerHTML = ringText;
+  document.getElementById("resultText").value = resText;
+  document.getElementById("resultArea").style.display = "block";
+  
+  localStorage.setItem("alok_last_res", resText);
+  localStorage.setItem("alok_last_vis", vA.innerHTML);
+  localStorage.setItem("alok_last_bonus", fmt(tBonus));
+  autoSave();
+};
+
+window.onload = () => {
+  if(localStorage.getItem("alok_inv")) document.getElementById("rawInv").value = localStorage.getItem("alok_inv");
+  if(localStorage.getItem("alok_stores")) document.getElementById("rawStores").value = localStorage.getItem("alok_stores");
+  if(localStorage.getItem("alok_last_res")) {
+    document.getElementById("resultText").value = localStorage.getItem("alok_last_res");
+    document.getElementById("resultArea").style.display = "block";
+    document.getElementById("visualArea").style.display = "block";
+    document.getElementById("visualArea").innerHTML = localStorage.getItem("alok_last_vis");
+    document.getElementById("liveBox").style.display = "block";
+    document.getElementById("liveVal").innerText = "Rp " + localStorage.getItem("alok_last_bonus");
+  }
+};
+
+document.getElementById("saveManual").onclick = () => { autoSave(); alert("Data Tersimpan!"); };
+document.getElementById("clearBtn").onclick = () => confirmApp("Bersihkan input?", () => {
+  document.getElementById("rawInv").value = ""; document.getElementById("rawStores").value = ""; autoSave();
+});
+document.getElementById("resetBtn").onclick = () => confirmApp("Reset aplikasi?", () => { localStorage.clear(); location.reload(); });
+document.getElementById("copyBtn").onclick = () => {
+  document.getElementById("resultText").select(); document.execCommand("copy"); alert("Disalin!");
+};
+document.getElementById("shareWA").onclick = () => {
+  window.open("https://wa.me/?text=" + encodeURIComponent(document.getElementById("resultText").value));
+};
+</script>
+ </body>
+</html>
